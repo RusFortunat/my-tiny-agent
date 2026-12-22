@@ -1,2 +1,8 @@
+__pycache__
+__pycache__/*
+
 .venv
 .venv/*
+
+tiny_agent.egg-info
+tiny_agent.egg-info/*
