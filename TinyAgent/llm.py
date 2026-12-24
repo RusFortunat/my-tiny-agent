@@ -1,5 +1,6 @@
 import json
 import urllib.request
+import urllib.error
 
 from dataclasses import dataclass
 
@@ -57,8 +58,12 @@ class LLM:
         "Authorization": f"Bearer {self.api_key}",
       },
     )
-    with urllib.request.urlopen(request) as response:
-      data = json.loads(response.read())
+    
+    try:
+      with urllib.request.urlopen(request) as response:
+        data = json.loads(response.read())
+    except urllib.error.HTTPError as error:
+      raise RuntimeError(f"LLM request failed: {error.read().decode()}") from error
 
     # Extract message, tool_call, and metadata
     message = data["choices"][0]["message"]
