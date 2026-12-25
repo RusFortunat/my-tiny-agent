@@ -2,6 +2,12 @@ import random
 import requests
 
 # -- TinyAgent book tools -----------------
+def add(a: str, b: str) -> float:
+  return float(a) + float(b)
+
+def subtract(a: str, b: str) -> float:
+  return float(a) - float(b)
+
 def multiply(a: str, b: str) -> float:
   return float(a) * float(b)
 
