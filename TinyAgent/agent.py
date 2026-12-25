@@ -2,21 +2,23 @@ from .trajectory import Trajectory
 from .llm import LLM, Response
 from .memory import Memory
 from .tools.tools import Tools
+from .planning import ReAct
 
 
 class TinyAgent:
   """A minimal, modular, and educational agent framework."""
 
-  def  __init__(self, llm: LLM, memory: Memory, tools: Tools):
+  def  __init__(self, llm: LLM, memory: Memory, tools: Tools, planner: ReAct):
     self.llm = llm  # Ch 2, 3: Add LLM
     self.memory = memory  # Ch 4: Add Memory
     self.tools = tools  # Ch 5: Add Tools
-    self.planner = None  # Ch 6: Add Planning
+    self.planner = planner  # Ch 6: Add Planning
 
     self.trajectory = Trajectory()
 
     # Build system prompt with all components
     system_prompt = "You are a helpful assistant.\n\n"
+    system_prompt += self.planner.prompt
     system_prompt += self.tools.prompt
     self.memory.add("system", system_prompt)
 
@@ -26,16 +28,26 @@ class TinyAgent:
     self.memory.add("user", task)
     self.trajectory.initialize(task)
 
-    return self._step()
+    # *Autonomy* loop:
+    for step in range(self.planner.max_steps):
+      result = self._step()
+      if result is not None:
+        return result
 
+    return "Max steps reached without completion."
 
-  def _step(self) -> str:
+  def _step(self) -> str | None:
     """Perform a single step."""
     # THOUGHT: Generate response and add to memory
-    response = self.llm.generate(self.memory.get_messages(), tools=self.tools.schemas)
-    self.memory.add("assistant", response.content, tool_call=response.tool_call)
+    response = self.llm.generate(
+      self.memory.get_messages(), tools=self.tools.schemas
+    )
+    self.memory.add(
+      "assistant", response.content, tool_call=response.tool_call
+    )
     
     # Tool parsing
+    response = self.planner.parse(response)
     response = self.tools.parse(response)
 
     # ANSWER: Stopping mechanism
@@ -46,7 +58,7 @@ class TinyAgent:
     return self._execute_action(response)
 
 
-  def _execute_action(self, response: Response) -> str:
+  def _execute_action(self, response: Response) -> None:
     """Execute a tool action"""
 
     # ACTION: execute tools
@@ -54,9 +66,9 @@ class TinyAgent:
 
     # OBSERVATION: add tool results to memory and display
     role, observation = self.tools.observation(result)
-    self.memory.add(role,observation)
+    self.memory.add(role, observation)
     self.trajectory.add(response, observation)
 
-    return observation
+    return None
 
 

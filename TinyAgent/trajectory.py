@@ -36,4 +36,4 @@ class Trajectory:
     else:
       step.answer = response.content
 
-    self.runs[-1]["steps"].append
+    self.runs[-1]["steps"].append(step)
