@@ -1,9 +1,9 @@
 from .agent import TinyAgent
-from .llm import LLM
+from .llm import LLM, EmbeddingModel
 from .tools.native_tools import NativeTools
 from .tools.toolbox import *
 from .planning import NativeReAct
-from .memory import Memory
+from .memory import Memory, RAGMemory
 from .display import Display
 
 NAME = """
@@ -24,10 +24,12 @@ def main():
   tools.add_tool("write_file", write_file)
   tools.add_tool("execute_python", execute_python)
 
+  embedding_model = EmbeddingModel(model="embeddinggemma")
+
   agent = TinyAgent(
-    llm=LLM(model="gemma4:e4b"), 
+    llm=LLM(model="gemma4:e4b", think=True), 
     tools=tools, 
-    memory=Memory(),
+    memory=RAGMemory(embedding_model=embedding_model),
     planner=NativeReAct(),
     display=Display()
   )

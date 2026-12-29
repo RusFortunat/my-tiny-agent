@@ -84,11 +84,11 @@ class SummarizationMemory(Memory):
 class RAGMemory(Memory):
   """Long-term Memory with RAG."""
 
-  def __init__(self, embedding_model: EmbeddingModel, documents: list[str]):
+  def __init__(self, embedding_model: EmbeddingModel, documents: list[str] | None = None):
     super().__init__()
     self.embedding_model = embedding_model
-    self.documents = documents
-    self.embeddings = [embedding_model.embed(doc) for doc in documents]
+    self.documents = documents or []
+    self.embeddings = [embedding_model.embed(doc) for doc in documents or []]
 
   def add(self, role: str, content: str, tool_call: dict | None = None, **kwargs) -> None:
     # Augment user queries with retrieved context before storing
@@ -99,7 +99,7 @@ class RAGMemory(Memory):
 
       Question: {content}"""
 
-    super().add(role, content, **kwargs)
+    super().add(role, content, tool_call, **kwargs)
 
   def search(self, query: str) -> list[str]:
     """Return the top-k documents most similar to the query."""
@@ -108,7 +108,7 @@ class RAGMemory(Memory):
     ranked = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
 
     # for k=3
-    return [self.documents[index] for index in ranked[:3]]
+    return [self.documents[index] for index in ranked[:3] if self.documents]
 
   # assumes same dimensions for both lists, which should hold true for the same embedding model
   def _cosine(self, a: list[float], b: list[float]) -> float:
