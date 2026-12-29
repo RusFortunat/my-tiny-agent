@@ -10,7 +10,7 @@ class Tools:
     self.registry = {}
     self.requires_approval = requires_approval
 
-  def add_tool(self, name: str, func: Callable, description: str | None): 
+  def add_tool(self, name: str, func: Callable, description: str | None = None): 
     """Register a tool that the Agent can use.
     
        Arguments:
