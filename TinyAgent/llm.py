@@ -1,6 +1,9 @@
 import json
 import urllib.request
 import urllib.error
+import pickle
+import numpy as np
+from pathlib import Path
 
 from dataclasses import dataclass
 
@@ -109,3 +112,25 @@ class EmbeddingModel:
 
     # Extract and return the embedding
     return response["data"][0]["embedding"]
+
+  
+class CachedEmbeddingModel(EmbeddingModel):
+  """Embeds the documents once, for all memories, and keeps the vectors on disk."""
+
+  def __init__(self, model: str, path: Path):
+    super().__init__(model)
+    self.path = path
+    self.vectors = pickle.loads(path.read_bytes()) if path.exists() else {}
+
+  def preload(self, texts: list[str]) -> None:
+    missing = set(texts) - self.vectors.keys()
+    for text in missing:
+      self.vectors[text] = np.array(super().embed(text), dtype=np.float32)
+    if missing:
+      self.path.write_bytes(pickle.dumps(self.vectors))
+
+  def embed(self, text: str) -> list[float]:
+    # Questions are not preloaded, so their embedding counts towards the search time
+    if text in self.vectors:
+      return self.vectors[text].tolist()
+    return super().embed(text)

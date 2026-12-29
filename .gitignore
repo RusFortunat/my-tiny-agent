@@ -8,3 +8,6 @@ tiny_agent.egg-info
 tiny_agent.egg-info/*
 
 .env
+
+# evals
+data/
