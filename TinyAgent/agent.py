@@ -3,16 +3,25 @@ from .llm import LLM, Response
 from .memory import Memory
 from .tools.tools import Tools
 from .planning import ReAct
+from .display import Display
 
 
 class TinyAgent:
   """A minimal, modular, and educational agent framework."""
 
-  def  __init__(self, llm: LLM, memory: Memory, tools: Tools, planner: ReAct):
+  def  __init__(
+    self, 
+    llm: LLM, 
+    memory: Memory, 
+    tools: Tools, 
+    planner: ReAct,
+    display: Display,
+  ):
     self.llm = llm  # Ch 2, 3: Add LLM
     self.memory = memory  # Ch 4: Add Memory
     self.tools = tools  # Ch 5: Add Tools
     self.planner = planner  # Ch 6: Add Planning
+    self.display = display  # Ch 10: Add Coding Agent display
 
     self.trajectory = Trajectory()
 
@@ -39,12 +48,14 @@ class TinyAgent:
   def _step(self) -> str | None:
     """Perform a single step."""
     # THOUGHT: Generate response and add to memory
+    self.display("thinking")
     response = self.llm.generate(
       self.memory.get_messages(), tools=self.tools.schemas
     )
     self.memory.add(
       "assistant", response.content, tool_call=response.tool_call
     )
+    self.display("response", response)
     
     # Tool parsing
     response = self.planner.parse(response)
@@ -62,12 +73,14 @@ class TinyAgent:
     """Execute a tool action"""
 
     # ACTION: execute tools
+    self.display("tool_call", response)
     result = self.tools.execute(response)
 
     # OBSERVATION: add tool results to memory and display
     role, observation = self.tools.observation(result)
     self.memory.add(role, observation)
     self.trajectory.add(response, observation)
+    self.display("observation", observation)
 
     return None
 
