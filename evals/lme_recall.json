@@ -1,0 +1,21 @@
+{
+  "n_questions": 120,
+  "question_types": [
+    "single-session-user",
+    "single-session-assistant"
+  ],
+  "top_k": 3,
+  "embedding_model": "embeddinggemma",
+  "vanilla": {
+    "recall@3": 0.7875,
+    "median_search_ms": 7.4931089984602295
+  },
+  "qdrant_dense": {
+    "recall@3": 0.7875,
+    "median_search_ms": 9.32834999912302
+  },
+  "qdrant_hybrid": {
+    "recall@3": 0.9083333333333333,
+    "median_search_ms": 12.561535000713775
+  }
+}

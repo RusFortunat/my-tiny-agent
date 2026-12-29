@@ -1,0 +1,27 @@
+{
+  "haystack_size": 10000,
+  "n_agent_questions": 500,
+  "attempts_per_question": 3,
+  "top_k": 3,
+  "seed": 42,
+  "agent_model": "gemma4:e4b",
+  "judge_model": "gemma4:e4b",
+  "no_rag": {
+    "pass@1": 0.434,
+    "pass@3": 0.502,
+    "pass^3": 0.362,
+    "seconds": 2528.6245668529955
+  },
+  "vanilla": {
+    "pass@1": 0.852,
+    "pass@3": 0.894,
+    "pass^3": 0.794,
+    "seconds": 620.799732559004
+  },
+  "qdrant": {
+    "pass@1": 0.852,
+    "pass@3": 0.886,
+    "pass^3": 0.808,
+    "seconds": 577.0109437339997
+  }
+}

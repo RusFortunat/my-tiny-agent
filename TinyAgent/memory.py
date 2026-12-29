@@ -1,6 +1,9 @@
 """Here we will implement the short- and long-term memory of our TinyAgent"""
 from typing import Any
 from enum import StrEnum
+
+import numpy as np
+
 from .llm import LLM, EmbeddingModel
 
 class Role(StrEnum):
@@ -84,11 +87,18 @@ class SummarizationMemory(Memory):
 class RAGMemory(Memory):
   """Long-term Memory with RAG."""
 
-  def __init__(self, embedding_model: EmbeddingModel, documents: list[str] | None = None):
+  def __init__(
+    self, 
+    embedding_model: EmbeddingModel, 
+    documents: list[str] | None = None,
+    top_k: int = 3,
+  ):
     super().__init__()
     self.embedding_model = embedding_model
     self.documents = documents or []
-    self.embeddings = [embedding_model.embed(doc) for doc in documents or []]
+    # One normalized vector per document, so that a dot product gives the cosine
+    self.embeddings = np.array([self._embed(document) for document in self.documents])
+    self.top_k = top_k
 
   def add(self, role: str, content: str, tool_call: dict | None = None, **kwargs) -> None:
     # Augment user queries with retrieved context before storing
@@ -103,16 +113,14 @@ class RAGMemory(Memory):
 
   def search(self, query: str) -> list[str]:
     """Return the top-k documents most similar to the query."""
-    query_embed = self.embedding_model.embed(query)
-    scores = [self._cosine(query_embed, embed) for embed in self.embeddings]
-    ranked = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
+    if not self.documents:
+      return []
 
-    # for k=3
-    return [self.documents[index] for index in ranked[:3] if self.documents]
+    scores = self.embeddings @ self._embed(query)
+    ranked = np.argsort(-scores, kind="stable")
+    return [self.documents[index] for index in ranked[:self.top_k]]
 
-  # assumes same dimensions for both lists, which should hold true for the same embedding model
-  def _cosine(self, a: list[float], b: list[float]) -> float:
-    """Calculate normalized scalar product"""
-    dot = sum(x * y for x, y in zip(a, b))
-    norm = (sum(x * x for x in a) ** 0.5) * (sum(y * y for y in b) ** 0.5)
-    return dot/ norm
+  def _embed(self, text: str) -> np.ndarray:
+    """Embed the text as a vector of length 1."""
+    vector = np.array(self.embedding_model.embed(text), dtype=np.float32)
+    return vector / np.linalg.norm(vector)

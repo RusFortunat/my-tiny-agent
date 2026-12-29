@@ -1,0 +1,36 @@
+{
+  "n_questions": 120,
+  "question_types": [
+    "single-session-user",
+    "single-session-assistant"
+  ],
+  "top_k": 3,
+  "embedding_model": "embeddinggemma",
+  "attempts_per_question": 3,
+  "agent_model": "gemma4:e4b",
+  "judge_model": "gemma4:e4b",
+  "no_rag": {
+    "pass@1": 0.058333333333333334,
+    "pass@3": 0.1,
+    "pass^3": 0.058333333333333334,
+    "seconds": 644.524734218001
+  },
+  "vanilla": {
+    "pass@1": 0.8333333333333334,
+    "pass@3": 0.8583333333333333,
+    "pass^3": 0.7833333333333333,
+    "seconds": 197.06762824600446
+  },
+  "qdrant_dense": {
+    "pass@1": 0.8333333333333334,
+    "pass@3": 0.8583333333333333,
+    "pass^3": 0.8,
+    "seconds": 307.54470875999687
+  },
+  "qdrant_hybrid": {
+    "pass@1": 0.9416666666666667,
+    "pass@3": 0.9833333333333333,
+    "pass^3": 0.9166666666666666,
+    "seconds": 302.55245275299967
+  }
+}

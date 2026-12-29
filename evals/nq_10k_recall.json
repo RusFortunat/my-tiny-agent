@@ -1,0 +1,17 @@
+{
+  "haystack_size": 10000,
+  "n_questions": 1000,
+  "top_k": 3,
+  "seed": 42,
+  "embedding_model": "embeddinggemma",
+  "vanilla": {
+    "recall@1": 0.7980833333333334,
+    "recall@3": 0.95325,
+    "median_search_ms": 13.593169500381919
+  },
+  "qdrant": {
+    "recall@1": 0.7980833333333334,
+    "recall@3": 0.95325,
+    "median_search_ms": 10.609726996335667
+  }
+}
